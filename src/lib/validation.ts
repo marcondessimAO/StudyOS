@@ -69,3 +69,29 @@ export const sessionCreateSchema = z.object({
 });
 
 export type SessionCreateInput = z.infer<typeof sessionCreateSchema>;
+
+/** PATCH /api/sessions/:id: campos editáveis (duração e horários não mudam). */
+export const sessionPatchSchema = z
+  .object({
+    topic: topic.optional(),
+    kind: kind.optional(),
+    rating: rating.optional(),
+    summary: summary.optional(),
+    subjectId: id.optional(),
+  })
+  .refine(atLeastOneField, "envie ao menos um campo: topic, kind, rating, summary ou subjectId");
+
+export type SessionPatchInput = z.infer<typeof sessionPatchSchema>;
+
+/** GET /api/sessions: filtros por startedAt (from inclusivo, to exclusivo), matéria e cursor. */
+export const sessionsQuerySchema = z
+  .object({
+    from: isoDate.optional(),
+    to: isoDate.optional(),
+    subjectId: z.coerce.number().int().positive().optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(30),
+    cursor: z.coerce.number().int().positive().optional(),
+  })
+  .refine((q) => !q.from || !q.to || q.from < q.to, "from deve ser antes de to");
+
+export type SessionsQuery = z.infer<typeof sessionsQuerySchema>;

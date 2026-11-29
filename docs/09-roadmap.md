@@ -30,7 +30,7 @@ Plano detalhado, tarefa por tarefa: [12-plano-de-execucao](12-plano-de-execucao.
 - [x] T08 · Autenticação
 - [x] T09 · Matérias
 - [x] T10 · Finalizar sessão
-- [ ] T11 · Listar, editar e excluir sessões
+- [x] T11 · Listar, editar e excluir sessões
 - [ ] T12 · Estatísticas do dashboard
 - [ ] T13 · Missões e health
 - [ ] T14 · Kit de componentes

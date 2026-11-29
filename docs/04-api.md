@@ -99,12 +99,29 @@ Detalhes do comportamento:
 
 ### `GET /api/sessions`
 Query: `from`, `to` (ISO), `subjectId`, `limit` (padrão 30, máx. 100), `cursor` (id da última sessão da página anterior).
-Resposta: `{ "items": [...], "nextCursor": 17 | null }`, ordenado por `startedAt` decrescente.
+Resposta: `{ "items": [...], "nextCursor": 17 | null }`, ordenado por `startedAt` decrescente (empate pelo `id`).
+```json
+{
+  "items": [{
+    "id": 42, "subjectId": 1, "subject": { "id": 1, "name": "Backend", "color": "#8b5cf6" },
+    "topic": "Índices no PostgreSQL", "kind": "pratica",
+    "startedAt": "2026-11-23T13:00:00.000Z", "endedAt": "2026-11-23T14:05:00.000Z",
+    "minutes": 63, "rating": 4, "summary": "Entendi quando usar índice composto.", "xp": 96
+  }],
+  "nextCursor": null
+}
+```
+- `from`/`to` filtram `startedAt`: `from` inclusivo, `to` exclusivo; `from` precisa ser antes de `to`.
+- `nextCursor` é `null` quando não há mais páginas. Cursor de sessão inexistente → `400`.
 
 ### `PATCH /api/sessions/:id` · `DELETE /api/sessions/:id`
 Edita `topic`, `kind`, `rating`, `summary`, `subjectId` / exclui. Alterar `rating` ou excluir dispara o
 **recálculo do Profile** ([ADR-0004](adr/0004-estado-derivado.md)). O `xp` da sessão é recalculado, mantendo
-os bônus já concedidos.
+os bônus já concedidos: `xp = round(minutos × multiplicador da nova nota) + bonusXp` (coluna gravada na sessão, doc 03).
+Mover a sessão de matéria (`subjectId`) também recalcula o Profile. Horários e duração não são editáveis.
+`PATCH` → `200` com a sessão no formato de `GET /api/sessions` (`400` sem nenhum campo; `404` se a sessão ou a nova
+matéria não existir). `DELETE` → `204` (`404` se não existir). Conquistas já desbloqueadas não são revogadas e o XP
+de missões coletadas permanece.
 
 ## Estatísticas
 

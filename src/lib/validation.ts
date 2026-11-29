@@ -2,6 +2,7 @@
  * Schemas zod das entradas da API (docs/04-api.md). Campos desconhecidos são descartados.
  */
 import { z } from "zod";
+import type { Rating } from "./gamification";
 
 export const loginSchema = z.object({
   password: z.string().min(1, "informe a senha").max(200),
@@ -34,3 +35,37 @@ export const subjectPatchSchema = z
 
 export type SubjectCreateInput = z.infer<typeof subjectCreateSchema>;
 export type SubjectPatchInput = z.infer<typeof subjectPatchSchema>;
+
+// ---------------------------------------------------------------- Sessões
+
+export const SESSION_KINDS = ["estudo", "leitura", "pratica", "revisao", "projeto"] as const;
+
+const isoDate = z
+  .string()
+  .datetime({ offset: true, message: "use data ISO 8601 (ex.: 2026-11-23T13:00:00.000Z)" })
+  .transform((value) => new Date(value));
+const id = z.number().int().positive();
+const rating = z
+  .number()
+  .int("nota inteira")
+  .min(1)
+  .max(5)
+  .transform((value) => value as Rating);
+const topic = z.string().trim().max(120, "até 120 caracteres");
+const summary = z.string().trim().max(500, "até 500 caracteres");
+const kind = z.enum(SESSION_KINDS);
+
+/** POST /api/sessions. Os minutos nunca vêm do cliente: são calculados no servidor. */
+export const sessionCreateSchema = z.object({
+  subjectId: id,
+  topic: topic.default(""),
+  kind: kind.default("estudo"),
+  startedAt: isoDate,
+  endedAt: isoDate,
+  // Até 7 dias de pausa; a regra de duração líquida (1 min a 12 h) é validada no servidor.
+  pausedSeconds: z.number().int().min(0).max(604_800).default(0),
+  rating,
+  summary: summary.default(""),
+});
+
+export type SessionCreateInput = z.infer<typeof sessionCreateSchema>;

@@ -49,16 +49,21 @@ function assertMinutes(minutes: number): void {
   }
 }
 
+/** XP base: round(minutos × multiplicador da nota). Usado também ao editar a nota (bônus mantidos). */
+export function baseXp(minutes: number, rating: Rating): number {
+  assertRating(rating);
+  assertMinutes(minutes);
+  return Math.round((minutes * MULTIPLIER_TENTHS[rating]) / 10);
+}
+
 export function sessionXp({
   minutes,
   rating,
   isFirstOfDay,
   random = Math.random,
 }: SessionXpInput): SessionXp {
-  assertRating(rating);
-  assertMinutes(minutes);
+  const base = baseXp(minutes, rating);
   const tenths = MULTIPLIER_TENTHS[rating];
-  const base = Math.round((minutes * tenths) / 10);
   const bonuses: Bonus[] = [];
   if (isFirstOfDay) bonuses.push({ code: "first_of_day", xp: FIRST_OF_DAY_XP });
   if (minutes >= LUCKY_DOUBLE_MIN_MINUTES && random() < LUCKY_DOUBLE_CHANCE) {
@@ -130,6 +135,16 @@ export function nextStreak(state: StreakState, sessionDay: DayKey, sessionMinute
   if (lastStudyDay !== null && sessionDay <= lastStudyDay) return { ...state };
   const streak = lastStudyDay !== null && lastStudyDay === previousDayKey(sessionDay) ? state.streak + 1 : 1;
   return { lastStudyDay: sessionDay, streak, bestStreak: Math.max(state.bestStreak, streak) };
+}
+
+/**
+ * Streak que a interface mostra hoje: o gravado se o último dia de estudo é hoje ou ontem; senão 0
+ * (o streak já quebrou, só não foi regravado). Não altera o Profile.
+ */
+export function displayStreak(state: StreakState, today: DayKey): number {
+  const { lastStudyDay } = state;
+  if (lastStudyDay === today || lastStudyDay === previousDayKey(today)) return state.streak;
+  return 0;
 }
 
 // ---------------------------------------------------------------- Conquistas

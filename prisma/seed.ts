@@ -88,6 +88,7 @@ interface SeedSession {
   rating: Rating;
   summary: string;
   xp: number;
+  bonusXp: number;
 }
 
 /** Sessões em ordem cronológica, com o XP calculado pelas regras oficiais (gamification.ts). */
@@ -110,7 +111,7 @@ function buildSessions(now: Date, tz: string): SeedSession[] {
       if (endedAt > now) continue;
       const rating = pick(RATINGS);
       const subjectIndex = int(0, SUBJECTS.length - 1);
-      const xp = sessionXp({ minutes, rating, isFirstOfDay, random }).total;
+      const gained = sessionXp({ minutes, rating, isFirstOfDay, random });
       sessions.push({
         subjectIndex,
         topic: pick(SUBJECTS[subjectIndex].topics),
@@ -120,7 +121,8 @@ function buildSessions(now: Date, tz: string): SeedSession[] {
         minutes,
         rating,
         summary: pick(SUMMARIES),
-        xp,
+        xp: gained.total,
+        bonusXp: gained.total - gained.base,
       });
       isFirstOfDay = false;
     }

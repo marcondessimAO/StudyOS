@@ -49,7 +49,11 @@ Inverso: `level = floor((1 + sqrt(1 + xp / 12.5)) / 2)`.
 - `bestStreak = max(bestStreak, streak)`.
 - Uma sessão só conta para o streak se tiver **pelo menos 10 minutos líquidos** (evita "streak de 1 minuto"); sessões menores ainda rendem XP.
 - Sessão lançada com dia anterior ao `lastStudyDay` não altera o streak no cálculo incremental; o recálculo
-  (`recomputeProfile`) reordena o histórico e chega ao valor exato.
+  (`recomputeProfile`) reordena o histórico e chega ao valor exato. A API (`POST /api/sessions`) faz esse recálculo
+  na mesma transação quando recebe uma sessão assim.
+- **Streak exibido:** se `lastStudyDay` for anterior a ontem (fuso `APP_TZ`), a interface e a API mostram streak **0**,
+  sem regravar o `Profile` (o streak já quebrou; o valor gravado é corrigido na próxima sessão válida).
+  Função pura `displayStreak` em `gamification.ts`. Vale para `GET /api/stats` e para `reward.streakBefore`.
 - **V2:** 1 "congelamento" por semana para não punir um dia ruim. Exige novos campos em `Profile`.
 
 ## Conquistas (MVP)

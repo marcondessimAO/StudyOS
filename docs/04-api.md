@@ -78,12 +78,24 @@ Resposta `201`:
     "streakBefore": 7,
     "newAchievements": ["streak_7"],
     "subjectWeek": { "minutesBefore": 250, "minutes": 313, "goal": 360 },
-    "questsCompleted": ["study_30"]
+    "questsCompleted": ["study_30", "quality_session"]
   }
 }
 ```
 Os campos `*Before` existem para a tela de recompensa animar do valor antigo para o novo.
-Cálculo do exemplo: `round(63 × 1.2) = 76` + 20 (primeira do dia) = 96; 980 → 1076 cruza 1000, logo nível 4 → 5. Regras em [05-gamificacao](05-gamificacao.md).
+Cálculo do exemplo: `round(63 × 1.2) = 76` + 20 (primeira do dia) = 96; 980 → 1076 cruza 1000, logo nível 4 → 5.
+Os 63 min com nota 4 completam "Estudar 30 min" **e** "Sessão de qualidade" (25 min, nota 4+). Regras em [05-gamificacao](05-gamificacao.md).
+
+Detalhes do comportamento:
+- Tudo acontece numa transação: grava a sessão (com `xp` e `bonusXp`), atualiza o `Profile`, grava as conquistas novas.
+- `kind` padrão `estudo`; `topic` e `summary` padrão `""` (espaços nas pontas são removidos); `pausedSeconds` padrão 0, máximo 604800.
+  Campos extras (como `minutes` ou `xp`) são ignorados: a duração é sempre calculada no servidor.
+- Primeira do dia = não existe nenhuma outra sessão no mesmo dia (dia de `endedAt` no fuso `APP_TZ`), mesmo de menos de 10 min.
+- Sessão de um dia **anterior** ao `lastStudyDay` (lançada depois): o `Profile` é recalculado do zero em vez do cálculo incremental.
+- `streakBefore` é o streak exibido antes da sessão (0 se o último dia de estudo é anterior a ontem, ver doc 05).
+- `subjectWeek`: minutos da matéria na semana (segunda a domingo) que contém o `endedAt` da sessão.
+- `questsCompleted`: missões que passaram de `in_progress` para `claimable` com esta sessão. Só vale para sessões de hoje (missões de outros dias já expiraram).
+- `404` se `subjectId` não existir. `400` para qualquer validação acima.
 
 ### `GET /api/sessions`
 Query: `from`, `to` (ISO), `subjectId`, `limit` (padrão 30, máx. 100), `cursor` (id da última sessão da página anterior).

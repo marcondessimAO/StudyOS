@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   ACHIEVEMENTS,
+  baseXp,
+  displayStreak,
   evaluateAchievements,
   levelFromXp,
   nextStreak,
@@ -11,6 +13,40 @@ import {
   type AchievementCode,
   type AchievementContext,
 } from "./gamification";
+
+describe("baseXp", () => {
+  it("é round(minutos × multiplicador), igual ao base de sessionXp", () => {
+    expect(baseXp(60, 4)).toBe(72);
+    expect(baseXp(63, 4)).toBe(76);
+    expect(baseXp(13, 1)).toBe(8);
+    for (const rating of [1, 2, 3, 4, 5] as const) {
+      expect(baseXp(47, rating)).toBe(sessionXp({ minutes: 47, rating, isFirstOfDay: false }).base);
+    }
+  });
+
+  it("rejeita nota ou minutos inválidos", () => {
+    expect(() => baseXp(10, 0 as 1)).toThrow(RangeError);
+    expect(() => baseXp(-5, 3)).toThrow(RangeError);
+  });
+});
+
+describe("displayStreak", () => {
+  const state = (lastStudyDay: string | null, streak: number) => ({ lastStudyDay, streak, bestStreak: 12 });
+
+  it("mostra o streak se estudou hoje ou ontem", () => {
+    expect(displayStreak(state("2026-11-29", 8), "2026-11-29")).toBe(8);
+    expect(displayStreak(state("2026-11-28", 8), "2026-11-29")).toBe(8);
+  });
+
+  it("mostra 0 se o último dia de estudo é anterior a ontem (streak já quebrou)", () => {
+    expect(displayStreak(state("2026-11-27", 8), "2026-11-29")).toBe(0);
+    expect(displayStreak(state(null, 0), "2026-11-29")).toBe(0);
+  });
+
+  it("vira o mês corretamente", () => {
+    expect(displayStreak(state("2026-11-30", 3), "2026-12-01")).toBe(3);
+  });
+});
 
 const SP = "America/Sao_Paulo";
 const noLuck = () => 0.99;

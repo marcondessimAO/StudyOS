@@ -11,12 +11,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:int": "tsx scripts/prepare-test-db.ts && vitest run --config vitest.int.config.ts",
+    "test:int:coverage": "tsx scripts/prepare-test-db.ts && vitest run --config vitest.int.config.ts --coverage",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run typecheck && npm run test",
+    "check:all": "npm run check && npm run test:int",
     "db:migrate": "prisma migrate deploy",
-    "db:studio": "prisma studio",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",

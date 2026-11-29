@@ -4,7 +4,7 @@ Regra: **usar o app no próprio estudo desde o fim do MVP**. Cada fase só come�
 
 ## MVP · núcleo que já dá dopamina
 - [ ] Projeto base: Next.js, Prisma, Tailwind, Docker, Caddy
-- [ ] Login por senha e middleware de proteção
+- [x] Login por senha e middleware de proteção
 - [ ] CRUD de matérias
 - [ ] Cronômetro (livre e Pomodoro 25/5), persistente no `localStorage`
 - [ ] Finalizar sessão: nota, tipo, resumo
@@ -27,7 +27,7 @@ Plano detalhado, tarefa por tarefa: [12-plano-de-execucao](12-plano-de-execucao.
 - [x] T05 · Gamificação: XP, nível, streak, conquistas
 - [x] T06 · Missões do dia
 - [x] T07 · Recálculo do perfil
-- [ ] T08 · Autenticação
+- [x] T08 · Autenticação
 - [ ] T09 · Matérias
 - [ ] T10 · Finalizar sessão
 - [ ] T11 · Listar, editar e excluir sessões

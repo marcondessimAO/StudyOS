@@ -5,15 +5,20 @@ vazamento de segredos, perda de dados e conteúdo malicioso renderizado nas nota
 
 ## Autenticação
 
-- Senha única (`APP_PASSWORD`) comparada em **tempo constante** (`crypto.timingSafeEqual` sobre hashes).
-- Cookie `studyos_auth`: valor = `expiração.assinaturaHMAC-SHA256(AUTH_SECRET)`; flags `HttpOnly`, `Secure`, `SameSite=Lax`, validade de 30 dias.
+- Senha única (`APP_PASSWORD`) comparada em **tempo constante**: compara os HMAC-SHA256 (chave `AUTH_SECRET`) da senha digitada e da configurada, que têm sempre o mesmo tamanho (`src/lib/auth.ts`, só Web Crypto).
+- Se `APP_PASSWORD` ou `AUTH_SECRET` não estiverem definidos, o login responde `500` e registra o motivo no log: nunca há login sem senha configurada.
+- Cookie `studyos_auth`: valor = `<expiração em segundos epoch>.<HMAC-SHA256(AUTH_SECRET) em base64url>`; flags `HttpOnly`, `Secure`, `SameSite=Lax`, validade de 30 dias.
 - Trocar `AUTH_SECRET` invalida todas as sessões.
-- Rate limit no login: 5 tentativas/minuto por IP (em memória; suficiente para instância única).
-- Middleware do Next.js protege todas as páginas e `/api/*`, exceto `/login` e `/api/login`.
+- Rate limit no login: 5 tentativas/minuto por IP, janela deslizante (em memória; suficiente para instância única). IP = primeiro valor de `X-Forwarded-For` (o Caddy preenche), senão `local`. A 6ª tentativa recebe `429` com `Retry-After`.
+- Middleware do Next.js protege todas as páginas e `/api/*`. Livres: `/login`, `/api/login`, `/api/health`, arquivos do Next e estáticos, e `/dev/*` só em desenvolvimento. Página sem cookie válido → redireciona para `/login?next=<rota>` (o `next` só aceita caminhos internos); `/api/*` sem cookie → `401`.
+- Os handlers da API conferem o cookie de novo (defesa em profundidade, além do middleware).
 
 ## Proteção de requisições
 
-- Rotas que alteram dados aceitam só JSON e checam o cabeçalho `Origin` contra `DOMAIN` (defesa contra CSRF somada ao `SameSite=Lax`).
+- Rotas que alteram dados (incluindo login e logout) aceitam só JSON e checam o cabeçalho `Origin` (defesa contra CSRF somada ao `SameSite=Lax`):
+  - aceito se o host do `Origin` for igual ao header `Host` da requisição;
+  - quando `DOMAIN` está definido, também aceito `Origin: https://DOMAIN`;
+  - sem `Origin` (ou `Origin: null`) → `403`. Clientes como `curl` precisam enviar o header (`-H "Origin: http://localhost:3000"`).
 - Toda entrada validada por esquema; tamanhos máximos em todos os textos.
 - Queries apenas via Prisma (parametrizadas); nenhum SQL concatenado.
 

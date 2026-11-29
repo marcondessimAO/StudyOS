@@ -37,9 +37,11 @@ model StudySession {
   minutes    Int
   rating     Int // 1..5 aproveitamento
   summary    String   @default("")
-  xp         Int      @default(0)
+  xp         Int      @default(0) // XP concedido = base + bonusXp
+  bonusXp    Int      @default(0) // parte do xp que veio de bônus (first_of_day, lucky_double)
 
   @@index([startedAt])
+  @@index([endedAt]) // o "dia de estudo" é o dia de endedAt
   @@index([subjectId])
 }
 

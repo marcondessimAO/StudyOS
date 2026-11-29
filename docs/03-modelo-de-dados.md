@@ -29,6 +29,7 @@ erDiagram
     int rating "1 a 5"
     string summary
     int xp
+    int bonusXp
   }
   Achievement {
     int id PK
@@ -57,9 +58,12 @@ Matéria/área de estudo. `weeklyGoal` em minutos (0 = sem meta). Excluir uma ma
 ### StudySession
 - `minutes` é calculado no servidor: `round(((endedAt - startedAt) - pausedSeconds*1000) / 60000)`. As pausas chegam na requisição (`pausedSeconds`) e não são persistidas.
 - `kind`: `estudo | leitura | pratica | revisao | projeto`.
-- `rating`: inteiro de 1 a 5 (validado na API; considerar `CHECK` no banco).
+- `rating`: inteiro de 1 a 5 (validado na API e por `CHECK` no banco, migração `0001_init`).
 - `xp`: XP efetivamente concedido, incluindo bônus (guardado para o recálculo ser exato, já que há um bônus aleatório).
-- Índices: `startedAt` (dashboard e heatmap) e `subjectId` (filtros).
+- `bonusXp`: a parte de `xp` que veio de bônus (`first_of_day`, `lucky_double`), então `xp = base + bonusXp`. Ao editar a nota,
+  o servidor recalcula só a base (`round(minutos × multiplicador)`) e mantém `bonusXp` (doc 04, `PATCH /api/sessions/:id`).
+  Migração `0002_session_bonus_xp`: criou a coluna e preencheu as sessões antigas com `xp − base`.
+- Índices: `startedAt` (listagem e filtros), `endedAt` (o dia de estudo, a semana e o heatmap usam o dia de `endedAt`) e `subjectId` (filtros).
 
 ### Achievement
 `code` único; a conquista é desbloqueada uma vez. Catálogo de códigos em [05-gamificacao](05-gamificacao.md).
@@ -82,5 +86,5 @@ Se virar multiusuário: criar `User`, adicionar `userId` em todas as tabelas e t
 ## Regras de integridade
 
 - Datas são armazenadas em UTC (o Prisma grava `timestamp(3)` interpretado como UTC); o "dia" de estudo é sempre derivado no fuso `APP_TZ`.
-- `endedAt > startedAt` e `minutes >= 1` (sessões menores que 1 min são descartadas na API).
+- `endedAt > startedAt` e `minutes >= 1` (sessões menores que 1 min são descartadas na API). Ambas também são `CHECK` no banco (migração `0001_init`).
 - Migrações são versionadas em `prisma/migrations` e aplicadas no start do contêiner (`prisma migrate deploy`).

@@ -41,6 +41,7 @@ docker image prune -f
 | `AUTH_SECRET` | Sim | Chave HMAC do cookie (32+ bytes aleatórios) |
 | `POSTGRES_PASSWORD` | Sim (prod) | Senha do Postgres |
 | `DATABASE_URL` | Sim (dev) | Em produção é montada pelo Compose |
+| `DATABASE_URL_TEST` | Não (dev e CI) | Banco dos testes de integração (`npm run test:int`); o nome precisa terminar em `_test`. Padrão: `postgresql://studyos:studyos@localhost:5432/studyos_test` |
 | `APP_TZ` | Não | Fuso para dias/streak (padrão `America/Sao_Paulo`) |
 | `AI_API_KEY` | Não (V3) | Habilita os recursos de IA |
 | `AI_DAILY_LIMIT` | Não (V3) | Máximo de chamadas de IA por dia |
@@ -70,9 +71,10 @@ docker compose -f docker-compose.dev.yml up -d   # só o Postgres
 npm install
 npx prisma migrate dev
 npm run dev                                       # http://localhost:3000
+npm run check:all                                 # check + testes de integração (cria o banco studyos_test)
 ```
 
 ## Monitoramento mínimo
 
 - `docker compose ps` e `docker compose logs --tail=100 app`.
-- Rota `GET /api/health` (a implementar) retornando `200` com checagem do banco, para um monitor externo (ex.: Uptime Kuma).
+- Rota `GET /api/health` (sem login): `200 {"ok":true}` se o banco responde, `503 {"ok":false}` se não. Use num monitor externo (ex.: Uptime Kuma).

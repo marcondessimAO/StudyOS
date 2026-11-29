@@ -177,12 +177,17 @@ export interface AchievementContext {
   session?: AchievementSession;
 }
 
+/** Métrica acumulada que mede o progresso de uma conquista. */
+export type AchievementMetric = "totalSessions" | "streak" | "totalMinutes";
+
 export interface AchievementDef {
   code: AchievementCode;
   name: string;
   description: string;
   /** Ícone curto para a UI (até 4 caracteres, como no protótipo). */
   icon: string;
+  /** Meta acumulada (conquistas de contagem); ausente nas que dependem de uma sessão só. */
+  goal?: { metric: AchievementMetric; target: number };
   unlocked: (ctx: AchievementContext, tz: string) => boolean;
 }
 
@@ -190,55 +195,60 @@ const EARLY_BIRD_HOUR = 7;
 const NIGHT_OWL_HOUR = 23;
 const PERFECT_FOCUS_MINUTES = 45;
 
+/** Conquista de contagem: desbloqueia quando a métrica alcança a meta. */
+function byMetric(metric: AchievementMetric, target: number): Pick<AchievementDef, "goal" | "unlocked"> {
+  return { goal: { metric, target }, unlocked: (c) => c[metric] >= target };
+}
+
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     code: "first_session",
     name: "Primeiro passo",
     description: "Completar a primeira sessão.",
     icon: "01",
-    unlocked: (c) => c.totalSessions >= 1,
+    ...byMetric("totalSessions", 1),
   },
   {
     code: "streak_3",
     name: "Pegando ritmo",
     description: "Estudar 3 dias seguidos.",
     icon: "3D",
-    unlocked: (c) => c.streak >= 3,
+    ...byMetric("streak", 3),
   },
   {
     code: "streak_7",
     name: "Semana perfeita",
     description: "Estudar 7 dias seguidos.",
     icon: "7D",
-    unlocked: (c) => c.streak >= 7,
+    ...byMetric("streak", 7),
   },
   {
     code: "streak_30",
     name: "Hábito formado",
     description: "Estudar 30 dias seguidos.",
     icon: "30D",
-    unlocked: (c) => c.streak >= 30,
+    ...byMetric("streak", 30),
   },
   {
     code: "hours_10",
     name: "10 horas",
     description: "600 min acumulados.",
     icon: "10H",
-    unlocked: (c) => c.totalMinutes >= 600,
+    ...byMetric("totalMinutes", 600),
   },
   {
     code: "hours_50",
     name: "50 horas",
     description: "3.000 min acumulados.",
     icon: "50H",
-    unlocked: (c) => c.totalMinutes >= 3000,
+    ...byMetric("totalMinutes", 3000),
   },
   {
     code: "hours_100",
     name: "100 horas",
     description: "6.000 min acumulados.",
     icon: "100H",
-    unlocked: (c) => c.totalMinutes >= 6000,
+    ...byMetric("totalMinutes", 6000),
   },
   {
     code: "early_bird",
@@ -272,6 +282,38 @@ export function evaluateAchievements(
 ): AchievementCode[] {
   const unlocked = new Set(alreadyUnlocked);
   return ACHIEVEMENTS.filter((a) => !unlocked.has(a.code) && a.unlocked(context, tz)).map((a) => a.code);
+}
+
+export interface AchievementProgress {
+  current: number;
+  target: number;
+  /** current / target, de 0 a 1. */
+  fraction: number;
+}
+
+export interface AchievementProgressContext {
+  totalSessions: number;
+  totalMinutes: number;
+  /** Streak exibido (displayStreak). */
+  streak: number;
+  /** Já desbloqueada: progresso sempre 100%. */
+  unlocked: boolean;
+}
+
+/**
+ * Progresso de uma conquista para o dashboard (ex.: hours_50 → minutos/3000; streak_30 → streak/30).
+ * As de uma sessão só (early_bird, night_owl, perfect_focus) são 0 ou 1.
+ */
+export function achievementProgress(
+  code: AchievementCode,
+  ctx: AchievementProgressContext,
+): AchievementProgress {
+  const def = ACHIEVEMENTS.find((a) => a.code === code);
+  const target = def?.goal?.target ?? 1;
+  if (ctx.unlocked) return { current: target, target, fraction: 1 };
+  const value = def?.goal ? ctx[def.goal.metric] : 0;
+  const current = Math.min(Math.max(value, 0), target);
+  return { current, target, fraction: current / target };
 }
 
 // ---------------------------------------------------------------- Recálculo (Profile é cache)

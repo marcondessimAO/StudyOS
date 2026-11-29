@@ -126,18 +126,41 @@ de missões coletadas permanece.
 ## Estatísticas
 
 ### `GET /api/stats`
+Tudo que o dashboard (`Main.dc.html`) mostra, numa chamada:
 ```json
 {
-  "profile": { "xp": 1250, "level": 5, "xpToNext": 350, "streak": 8, "bestStreak": 12 },
-  "today": { "minutes": 95, "sessions": 2 },
-  "week":  { "minutes": 610, "goalMinutes": 1200 },
+  "day": "2026-11-23",
+  "profile": {
+    "xp": 1250, "level": 5, "xpToNext": 250,
+    "levelProgress": { "current": 250, "needed": 500, "fraction": 0.5 },
+    "streak": 8, "bestStreak": 12, "lastStudyDay": "2026-11-23"
+  },
+  "today": { "minutes": 95, "sessions": 2, "xp": 164 },
+  "week":  { "start": "2026-11-23", "minutes": 610, "goalMinutes": 1200 },
   "month": { "minutes": 2400 },
-  "heatmap": [{ "day": "2026-11-23", "minutes": 95 }],
-  "bySubject": [{ "subjectId": 1, "name": "Backend", "minutes": 410, "avgRating": 4.2, "weeklyGoal": 360 }],
-  "avgRating": 3.9
+  "avgRating": 3.9,
+  "bestHours": { "startHour": 19, "endHour": 22, "minutes": 840 },
+  "heatmapRange": { "from": "2026-09-07", "to": "2026-11-23" },
+  "heatmap": [{ "day": "2026-11-23", "minutes": 95, "sessions": 2 }],
+  "bySubject": [{ "subjectId": 1, "name": "Backend", "color": "#8b5cf6", "minutes": 410, "weeklyGoal": 360, "avgRating": 4.2 }],
+  "recentSessions": [{ "id": 42, "subjectId": 1, "subject": { "id": 1, "name": "Backend", "color": "#8b5cf6" }, "topic": "...", "kind": "pratica",
+                       "startedAt": "...", "endedAt": "...", "minutes": 63, "rating": 4, "summary": "...", "xp": 96 }],
+  "achievements": [{ "code": "hours_50", "name": "50 horas", "description": "3.000 min acumulados.", "icon": "50H",
+                     "unlocked": false, "unlockedAt": null, "progress": { "current": 2540, "target": 3000, "fraction": 0.85 } }]
 }
 ```
-`heatmap` cobre as últimas 12 semanas, apenas dias com estudo. Semana começa na segunda-feira (fuso `APP_TZ`).
+- Todo "dia" é o dia de `endedAt` no fuso `APP_TZ`; semana de segunda a domingo; `month` é o mês civil atual.
+- `day`: hoje (fuso `APP_TZ`). `profile.streak` é o **streak exibido**: 0 se `lastStudyDay` for anterior a ontem (doc 05), sem regravar o Profile.
+- `today.xp`: XP das sessões de hoje + XP das missões coletadas hoje.
+- `week.goalMinutes`: soma das metas semanais de todas as matérias.
+- `avgRating`: média das notas dos últimos 30 dias (contando hoje), uma casa decimal; `null` sem sessões.
+- `bestHours`: faixa de 3 h seguidas (sem atravessar a meia-noite) com mais minutos nos últimos 30 dias, pela hora local de início das sessões; `endHour` é exclusivo (19 → 22 = "19h–22h"); `null` sem sessões.
+- `heatmap`: só dias com estudo, de `heatmapRange.from` (segunda-feira de 11 semanas antes, para 12 colunas completas) até hoje.
+- `bySubject`: `minutes` na semana atual e `avgRating` dos últimos 30 dias (`null` sem sessões), na ordem de criação.
+- `recentSessions`: as 4 sessões mais recentes (por `startedAt`), no formato de `GET /api/sessions`.
+- `achievements`: catálogo completo (ordem do doc 05). `progress` vem de `achievementProgress`: conquistas de contagem
+  usam sessões, minutos acumulados ou o streak exibido; as de uma sessão só (`early_bird`, `night_owl`, `perfect_focus`)
+  são 0 ou 1; desbloqueadas são sempre 100%.
 
 ## Missões do dia
 

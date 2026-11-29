@@ -76,6 +76,9 @@ Conquistas são avaliadas ao finalizar cada sessão; as novas aparecem na tela d
 - Horários usam a hora local no fuso `APP_TZ`: `early_bird` = início com hora < 7; `night_owl` = fim entre 23:00 e 23:59
   (uma sessão que termina depois da meia-noite já é do dia seguinte e não conta).
 - Ícones curtos para a interface (catálogo em `gamification.ts`): `01`, `3D`, `7D`, `30D`, `10H`, `50H`, `100H`, `6AM`, `23H`, `45+`.
+- Progresso exibido no dashboard (`achievementProgress`): conquistas de contagem mostram o valor atual sobre a meta
+  (`first_session` → sessões/1, `streak_N` → streak exibido/N, `hours_N` → minutos acumulados/meta); as de uma sessão só
+  (`early_bird`, `night_owl`, `perfect_focus`) mostram 0 ou 1; desbloqueadas mostram sempre 100%.
 
 ## Missões do dia (MVP)
 

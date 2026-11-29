@@ -28,7 +28,7 @@ export interface SessionPage {
   nextCursor: number | null;
 }
 
-const ITEM_SELECT = {
+export const SESSION_ITEM_SELECT = {
   id: true,
   subjectId: true,
   subject: { select: { id: true, name: true, color: true } },
@@ -69,7 +69,7 @@ export async function listSessions(db: PrismaClient, query: SessionsQuery): Prom
     where: { AND: filters },
     orderBy: [{ startedAt: "desc" }, { id: "desc" }],
     take: query.limit + 1,
-    select: ITEM_SELECT,
+    select: SESSION_ITEM_SELECT,
   });
   const hasMore = rows.length > query.limit;
   const items = hasMore ? rows.slice(0, query.limit) : rows;
@@ -99,7 +99,7 @@ export async function updateSession(
 
     const data: Prisma.StudySessionUncheckedUpdateInput = { ...patch };
     if (patch.rating !== undefined) data.xp = baseXp(current.minutes, patch.rating) + current.bonusXp;
-    const updated = await tx.studySession.update({ where: { id }, data, select: ITEM_SELECT });
+    const updated = await tx.studySession.update({ where: { id }, data, select: SESSION_ITEM_SELECT });
 
     if (patch.rating !== undefined || patch.subjectId !== undefined) await recomputeProfile(tx, tz);
     return updated;

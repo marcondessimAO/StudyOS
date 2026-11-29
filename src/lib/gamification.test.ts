@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   ACHIEVEMENTS,
+  achievementProgress,
   baseXp,
   displayStreak,
   evaluateAchievements,
@@ -334,5 +335,54 @@ describe("conquistas", () => {
     const session = { ...neutral, startedAt: new Date("2026-11-24T09:59:00Z") }; // 09:59 UTC
     expect(evaluateAchievements(ctx({ session }), ["first_session"])).toEqual([]);
     vi.unstubAllEnvs();
+  });
+});
+
+describe("achievementProgress", () => {
+  const ctx = { totalSessions: 30, totalMinutes: 2540, streak: 8, unlocked: false };
+
+  it("conquistas de streak usam o streak exibido", () => {
+    expect(achievementProgress("streak_30", ctx)).toEqual({ current: 8, target: 30, fraction: 8 / 30 });
+    expect(achievementProgress("streak_7", { ...ctx, streak: 9 })).toEqual({
+      current: 7,
+      target: 7,
+      fraction: 1,
+    });
+  });
+
+  it("conquistas de horas usam os minutos acumulados", () => {
+    expect(achievementProgress("hours_50", ctx)).toEqual({
+      current: 2540,
+      target: 3000,
+      fraction: 2540 / 3000,
+    });
+    expect(achievementProgress("hours_10", ctx)).toEqual({ current: 600, target: 600, fraction: 1 });
+  });
+
+  it("first_session usa o número de sessões", () => {
+    expect(achievementProgress("first_session", { ...ctx, totalSessions: 0 })).toEqual({
+      current: 0,
+      target: 1,
+      fraction: 0,
+    });
+  });
+
+  it("conquistas de uma sessão só (horário, foco) são 0 ou 1", () => {
+    for (const code of ["early_bird", "night_owl", "perfect_focus"] as const) {
+      expect(achievementProgress(code, ctx)).toEqual({ current: 0, target: 1, fraction: 0 });
+    }
+  });
+
+  it("desbloqueada é sempre 100%, mesmo se o streak já quebrou", () => {
+    expect(achievementProgress("streak_7", { ...ctx, streak: 0, unlocked: true })).toEqual({
+      current: 7,
+      target: 7,
+      fraction: 1,
+    });
+    expect(achievementProgress("night_owl", { ...ctx, unlocked: true })).toEqual({
+      current: 1,
+      target: 1,
+      fraction: 1,
+    });
   });
 });

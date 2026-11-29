@@ -31,7 +31,7 @@ Plano detalhado, tarefa por tarefa: [12-plano-de-execucao](12-plano-de-execucao.
 - [x] T09 · Matérias
 - [x] T10 · Finalizar sessão
 - [x] T11 · Listar, editar e excluir sessões
-- [ ] T12 · Estatísticas do dashboard
+- [x] T12 · Estatísticas do dashboard
 - [ ] T13 · Missões e health
 - [ ] T14 · Kit de componentes
 - [ ] T15 · Login e layout do app

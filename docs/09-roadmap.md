@@ -14,7 +14,7 @@ Regra: **usar o app no próprio estudo desde o fim do MVP**. Cada fase só come�
 - [ ] Missões do dia (3 fixas) com coleta de XP
 - [ ] Dashboard: hoje/semana, heatmap clicável, metas, log, conquistas, missões
 - [ ] Histórico com edição e exclusão + recálculo do perfil
-- [ ] `GET /api/health`
+- [x] `GET /api/health`
 - [ ] Deploy na VPS com backup
 
 Plano detalhado, tarefa por tarefa: [12-plano-de-execucao](12-plano-de-execucao.md).
@@ -32,7 +32,7 @@ Plano detalhado, tarefa por tarefa: [12-plano-de-execucao](12-plano-de-execucao.
 - [x] T10 · Finalizar sessão
 - [x] T11 · Listar, editar e excluir sessões
 - [x] T12 · Estatísticas do dashboard
-- [ ] T13 · Missões e health
+- [x] T13 · Missões e health
 - [ ] T14 · Kit de componentes
 - [ ] T15 · Login e layout do app
 - [ ] T16 · Matérias (tela)

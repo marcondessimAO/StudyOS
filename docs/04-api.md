@@ -178,14 +178,19 @@ Tudo que o dashboard (`Main.dc.html`) mostra, numa chamada:
 ```
 `status`: `in_progress | claimable | claimed`.
 
+`day` é hoje no fuso `APP_TZ`; `resetsAt` é a próxima meia-noite nesse fuso (em UTC). O progresso conta só as sessões
+de hoje (dia de `endedAt`) e não é limitado à meta.
+
 ### `POST /api/quests/:code/claim`
 `201` com `{ "xpGained": 25, "xpBefore": 1430, "xpTotal": 1455, "levelBefore": 5, "level": 5, "levelUp": false }`.
 `409` se já coletada hoje; `400` se a missão não estiver completa; `404` se o código não existir.
+A coleta grava o `QuestClaim` e soma o XP ao `Profile` na mesma transação. A unicidade `(day, code)` do banco garante
+uma coleta só, mesmo com requisições simultâneas (a perdedora recebe `409`).
 
 ## Saúde
 
 ### `GET /api/health`
-Sem autenticação. `200 { "ok": true }` se o banco responde; `503` caso contrário.
+Sem autenticação. `200 { "ok": true }` se o banco responde a `SELECT 1`; `503 { "ok": false }` caso contrário (o erro vai para o log).
 
 ## Rotas futuras (V2/V3)
 

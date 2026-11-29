@@ -77,4 +77,4 @@ npm run check:all                                 # check + testes de integraç�
 ## Monitoramento mínimo
 
 - `docker compose ps` e `docker compose logs --tail=100 app`.
-- Rota `GET /api/health` (a implementar) retornando `200` com checagem do banco, para um monitor externo (ex.: Uptime Kuma).
+- Rota `GET /api/health` (sem login): `200 {"ok":true}` se o banco responde, `503 {"ok":false}` se não. Use num monitor externo (ex.: Uptime Kuma).

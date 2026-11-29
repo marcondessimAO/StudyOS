@@ -35,10 +35,12 @@ exceto `POST /api/login`. Erros seguem o formato `{ "error": { "code": "...", "m
 ```json
 { "name": "Backend", "color": "#8b5cf6", "weeklyGoal": 360 }
 ```
-`201` com a matéria criada. `409` se o nome já existir. `name`: 1 a 60 caracteres. `color`: `#RRGGBB`. `weeklyGoal`: 0 a 10080.
+`201` com a matéria criada. `409` se o nome já existir. `name`: 1 a 60 caracteres (espaços nas pontas são removidos). `color`: `#RRGGBB` (padrão `#8b5cf6`). `weeklyGoal`: inteiro de 0 a 10080 (padrão 0 = sem meta).
 
 ### `PATCH /api/subjects/:id` · `DELETE /api/subjects/:id`
 Atualiza campos parciais / exclui a matéria **e suas sessões** (o front confirma). Excluir recalcula o `Profile`.
+`PATCH` → `200` com a matéria atualizada (`400` se nenhum campo vier, `409` se o novo nome já existir).
+`DELETE` → `204`. Ambos: `404` se a matéria não existir, `400` se o id não for inteiro positivo.
 
 ## Sessões
 
